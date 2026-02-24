@@ -9,6 +9,6 @@ public class TestConnectionPacket extends Packet {
 
     @Override
     protected byte[] getPayload() {
-        return MAGIC_REVERSED;
+        return new byte[]{1};
     }
 }

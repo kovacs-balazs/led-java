@@ -18,7 +18,7 @@ public class KobaColor implements Cloneable {
     private int alpha;
 
     public KobaColor() {
-        this.hex = "#00FF00";
+        this.hex = "#FF0000";
         this.alpha = 255;
     }
 
@@ -34,7 +34,10 @@ public class KobaColor implements Cloneable {
     public int getHexInt() {
         String cleanHex = this.hex.replace("#", "");
         int rgb = Integer.parseInt(cleanHex, 16);
-
+//        System.out.println("RGB: " + rgb);
+//        System.out.println("Alpha: " + this.alpha);
+//        System.out.println((rgb << 8) | this.alpha);
+//        System.out.println("===========================");
         return (rgb << 8) | this.alpha;
     }
 

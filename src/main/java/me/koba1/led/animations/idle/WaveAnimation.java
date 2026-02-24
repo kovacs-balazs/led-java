@@ -134,7 +134,7 @@ public class WaveAnimation extends ColoredAnimation implements Speed {
         if(this.distance) {
             float distance = this.state + this.length - i;
             if (distance / length >= 0.33) {
-                alpha = (int) (255 - 20 * (distance - 1)); // 10-t át lehet írni 10-30
+                //alpha = (int) (255 - 20 * (distance - 1)); // 10-t át lehet írni 10-30
             }
         }
 
@@ -144,10 +144,10 @@ public class WaveAnimation extends ColoredAnimation implements Speed {
 
     static {
         register(() -> new WaveAnimation(
-                4,
+                2,
                 50,
                 true,
-                WaveType.BOUNCE,
+                WaveType.DEFAULT,
                 Map.of(AnimationColorType.FOREGROUND, new AnimationColor(),
                         AnimationColorType.BACKGROUND, new AnimationColor().type(AnimationColor.ColorType.GRADIENT))));
     }

@@ -33,7 +33,7 @@ public class KobaGradient {
 
     public KobaGradient() {
         this(Arrays.asList(
-                new GradientStop(0, 0, new KobaColor("#FF0000")),
+                new GradientStop(0, 0, new KobaColor("#00FF00")),
                 new GradientStop(1, 100, new KobaColor("#0000FF")) // ITT AZÉRT SZÁZ MERT VISSZAOSZTOM FENT!
         ));
     }

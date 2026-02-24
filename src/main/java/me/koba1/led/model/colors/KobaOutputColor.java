@@ -3,6 +3,7 @@ package me.koba1.led.model.colors;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.ToString;
+import me.koba1.led.utils.ColorConstants;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -110,5 +111,13 @@ public class KobaOutputColor {
         }
 
         return true;
+    }
+
+    private final static KobaOutputColor offColors = new KobaOutputColor();
+
+    public static KobaOutputColor createBlack(int ledCount) {
+        offColors.clear();
+        offColors.fill(ledCount, ColorConstants.OFF);
+        return offColors;
     }
 }

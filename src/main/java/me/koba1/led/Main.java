@@ -9,9 +9,11 @@ import me.koba1.led.device.packets.UpdateColorPacket;
 import me.koba1.led.managers.LedStripManager;
 import me.koba1.led.managers.SettingsManager;
 import me.koba1.led.model.LedStrip;
+import me.koba1.led.model.colors.KobaColor;
 import me.koba1.led.model.colors.KobaOutputColor;
 import me.koba1.led.simulator.SimulatorService;
 import me.koba1.led.utils.AnimationBootstrap;
+import me.koba1.led.utils.ColorConstants;
 import me.koba1.led.utils.KobaLogger;
 import me.koba1.led.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,13 +57,14 @@ public class Main {
 
         AnimationBootstrap.init();
 
-        this.deviceManager = new DeviceManager();
         this.ledStripManager = new LedStripManager();
         this.settingsManager = new SettingsManager();
 
         // this.ledStripManager.load();
         //this.settingsManager.load();
 
+
+        this.deviceManager = new DeviceManager();
         ledStripManager.setupDefaults();
         this.logger.info("System loaded");
     }
@@ -79,6 +82,7 @@ public class Main {
                     LedStrip strip = value.getValue();
                     if (!strip.isPower()) {
                         // sendPacketColor(value, "POWER OFF");
+                        outputColors.put(value.getKey(), KobaOutputColor.createBlack(value.getValue().getId()));
                         lastUpdatePerStrip.remove(strip.getId());
                         continue;
                     }
@@ -104,14 +108,17 @@ public class Main {
                     KobaOutputColor output = animation.getColors(strip);
                     // System.out.println("Sending output: " + output);
                     if (output != null) {
-                        simulatorService.sendColors(output);
+                        //simulatorService.sendColors(output);
                         // ledStripColors.put(strip.getPin(), output.getIntegerColors());
                         outputColors.put(strip.getId(), output);
                     }
                 }
 
-                UpdateColorPacket packet = new UpdateColorPacket(outputColors);
-                this.deviceManager.sendPacket(packet);
+                if(!outputColors.isEmpty()) {
+                    UpdateColorPacket packet = new UpdateColorPacket(outputColors);
+                    this.deviceManager.sendPacket(packet);
+                    System.out.println("Sendin colors " + outputColors);
+                }
 //             System.out.println(System.nanoTime() - now);
             } catch (Exception e) {
                 e.printStackTrace();

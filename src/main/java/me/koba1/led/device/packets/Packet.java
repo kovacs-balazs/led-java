@@ -34,8 +34,7 @@ public abstract class Packet {
         short length = (short) (1 + payload.length); // id (1 byte) + payload (N byte)
 
         // 2 byte magic, 2 byte packet length, payload length
-        ByteBuffer buffer = ByteBuffer.allocate(2 + 2 + length); // ALAPBOL BIG ENDIAN
-        // buffer.order(ByteOrder.LITTLE_ENDIAN); // ha kell
+        ByteBuffer buffer = ByteBuffer.allocate(2 + 2 + length).order(ByteOrder.LITTLE_ENDIAN); // ALAPBOL BIG ENDIAN
 
         buffer.putShort(MAGIC);
 

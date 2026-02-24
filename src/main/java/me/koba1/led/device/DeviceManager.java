@@ -10,6 +10,9 @@ import me.koba1.led.device.packets.Packet;
 import me.koba1.led.device.packets.TestConnectionPacket;
 
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.concurrent.*;
 
 @Getter
@@ -23,12 +26,12 @@ public class DeviceManager {
         @Override
         public void serialEvent(SerialPortEvent event) {
             if ((event.getEventType() & SerialPort.LISTENING_EVENT_DATA_AVAILABLE) > 0) {
-                System.out.println("UWUGECIDATA??????????????");
+                // System.out.println("UWUGECIDATA??????????????");
                 if (serialPort.bytesAvailable() < 4) return;
 
                 byte[] buffer = new byte[4];
                 serialPort.readBytes(buffer, buffer.length);
-                ByteBuffer bb = ByteBuffer.wrap(buffer);
+                ByteBuffer bb = ByteBuffer.wrap(buffer).order(ByteOrder.LITTLE_ENDIAN);
                 short magic = bb.getShort();
 
                 if (magic != Packet.MAGIC) return;
@@ -37,7 +40,8 @@ public class DeviceManager {
                 buffer = new byte[length];
 
                 serialPort.readBytes(buffer, buffer.length);
-                bb = ByteBuffer.wrap(buffer);
+                bb = ByteBuffer.wrap(buffer).order(ByteOrder.LITTLE_ENDIAN);
+
                 byte packetId = bb.get();
                 byte data = bb.get();
                 if (packetId == Packet.PacketType.ERROR.getId()) {
@@ -106,6 +110,7 @@ public class DeviceManager {
 
     public SerialPort findDevice() {
         for (SerialPort port : SerialPort.getCommPorts()) {
+
             if (isBluetoothPort(port)) continue;
             if (!openPort(port)) continue;
             try {
@@ -146,6 +151,8 @@ public class DeviceManager {
                         break;
                     }
                     byte[] data = packet.toBytes();
+                    //System.out.println(java.util.HexFormat.of().formatHex(data));
+
                     serialPort.writeBytes(data, data.length);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -159,7 +166,8 @@ public class DeviceManager {
     private boolean openPort(SerialPort port) {
         if (!port.openPort()) return false;
         port.setComPortParameters(115200, 8, SerialPort.ONE_STOP_BIT, SerialPort.NO_PARITY);
-        port.setComPortTimeouts(SerialPort.TIMEOUT_READ_SEMI_BLOCKING, 100, 0);
+        //port.setComPortTimeouts(SerialPort.TIMEOUT_READ_SEMI_BLOCKING, 1000, 0);
+        port.setComPortTimeouts(SerialPort.TIMEOUT_READ_BLOCKING, 250, 0);
         return true;
     }
 
@@ -174,7 +182,9 @@ public class DeviceManager {
         port.writeBytes(writeBuffer, writeBuffer.length);
         byte[] buffer = new byte[4];
         port.readBytes(buffer, buffer.length);
-        ByteBuffer bb = ByteBuffer.wrap(buffer);
+        ByteBuffer bb = ByteBuffer.wrap(buffer).order(ByteOrder.LITTLE_ENDIAN);
+        // byte[] all = bb.array(); // wrap() esetén ez működik
+        // System.out.println(java.util.HexFormat.of().formatHex(all));
         short magic = bb.getShort();
 
         if (magic != (short) 0xABCD) return false;
@@ -183,7 +193,7 @@ public class DeviceManager {
         buffer = new byte[length];
         port.readBytes(buffer, buffer.length);
 
-        bb = ByteBuffer.wrap(buffer);
+        bb = ByteBuffer.wrap(buffer).order(ByteOrder.LITTLE_ENDIAN);
         byte packetId = bb.get();
         byte data = bb.get();
 

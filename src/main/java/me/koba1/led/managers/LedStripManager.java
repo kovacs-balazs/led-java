@@ -66,13 +66,17 @@ public class LedStripManager {
     }
 
     public void setupDefaults() {
-        this.ledStrips.put(0, new LedStrip(0, "J Bal ajtó", 0, 61, true, 2, BaseAnimation.getDefaultAnimations()));
-        this.ledStrips.put(1, new LedStrip(1, "J Jobb ajtó", 1, 50, false, 0, BaseAnimation.getDefaultAnimations()));
-        this.ledStrips.put(2, new LedStrip(2, "J Hátsó üléssor", 2, 75, false, 0, BaseAnimation.getDefaultAnimations()));
+        this.ledStrips.put(0, new LedStrip(0, "J Bal ajtó", 3, 8, true, 1, BaseAnimation.getDefaultAnimations()));
+        //this.ledStrips.put(1, new LedStrip(1, "J Jobb ajtó", 1, 50, false, 0, BaseAnimation.getDefaultAnimations()));
+        //this.ledStrips.put(2, new LedStrip(2, "J Hátsó üléssor", 2, 75, false, 0, BaseAnimation.getDefaultAnimations()));
 
         // this.ledStrips.get(0).setAnimations(BaseAnimation.getDefaultAnimations());
 
         // System.out.println(new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(this.ledStrips.get(0)));
         save();
+
+
+        UpdateLedStripsPacket packet = new UpdateLedStripsPacket();
+        Main.getInstance().getDeviceManager().sendPacket(packet);
     }
 }

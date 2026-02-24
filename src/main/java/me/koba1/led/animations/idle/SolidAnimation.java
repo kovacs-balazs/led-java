@@ -24,7 +24,7 @@ public class SolidAnimation extends ColoredAnimation {
 
         KobaOutputColor difference = ColorUtils.getDifference(this.previousColors, outputColors);
         this.previousColors.set(this.outputColors);
-        return difference;
+        return outputColors;
     }
 
     public SolidAnimation() {

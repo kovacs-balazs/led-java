@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf;
 import me.koba1.led.model.colors.KobaOutputColor;
 
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -31,7 +32,7 @@ public class UpdateColorPacket extends Packet {
             byteCount += 1 + 2 + ledStripColors.getValue().size() * 6; // id + color darabszám + colors (pixel short2 + color int4)
         }
 
-        ByteBuffer buffer = ByteBuffer.allocate(byteCount);
+        ByteBuffer buffer = ByteBuffer.allocate(byteCount).order(ByteOrder.LITTLE_ENDIAN);
         buffer.put((byte) this.colorData.size());
 
         // id, color size, color
@@ -41,8 +42,15 @@ public class UpdateColorPacket extends Packet {
             buffer.putShort((short) ledStrip.getValue().size());
 
             for (Map.Entry<Integer, Integer> color : ledStrip.getValue().entrySet()) {
+                int rgba = color.getValue();
                 buffer.putShort(color.getKey().shortValue());
-                buffer.putInt(color.getValue());
+//                buffer.order(ByteOrder.BIG_ENDIAN);
+//                buffer.putInt(color.getValue());
+//                buffer.order(ByteOrder.LITTLE_ENDIAN);
+                buffer.put((byte)((rgba >>> 24) & 0xFF));
+                buffer.put((byte)((rgba >>> 16) & 0xFF));
+                buffer.put((byte)((rgba >>>  8) & 0xFF));
+                buffer.put((byte)( rgba         & 0xFF));
             }
         }
         return buffer.array();
